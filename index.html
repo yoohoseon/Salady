@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salady 제철 스탬프</title>
+    
+    <link rel="icon" type="image/jpeg" href="img/favi.png">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        /* 폰트 설정 */
+        @import url('https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@1,800;1,900&family=Noto+Sans+KR:wght@400;700;900&display=swap');
+        
+        body { font-family: 'Noto Sans KR', sans-serif; }
+        .font-salady { font-family: 'Montserrat', sans-serif; font-weight: 900; font-style: italic; }
+        .font-cursive { font-family: 'Jua', sans-serif; }
+
+        /* 팝업 등장 */
+        @keyframes popIn {
+            0% { transform: scale(0.8); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop-in { animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+
+        /* 도장 쾅! 찍는 애니메이션 */
+        @keyframes stampThud {
+            0% { transform: scale(3); opacity: 0; }
+            50% { transform: scale(0.9); opacity: 1; }
+            70% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-stamp-thud { animation: stampThud 0.4s ease-out forwards; }
+
+        /* 잉크 번짐 */
+        @keyframes inkSpread {
+            0% { transform: scale(0.8); opacity: 0.5; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-ink { animation: inkSpread 0.2s ease-out forwards; }
+
+        /* 흔들림 */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px) rotate(-1deg); }
+            75% { transform: translateX(5px) rotate(1deg); }
+        }
+        .animate-shake { animation: shake 0.2s ease-in-out; }
+
+        /* 클릭 가능한 아이콘 호버 효과 */
+        .food-icon { transition: transform 0.2s; cursor: pointer; }
+        .food-icon:hover { transform: scale(1.2); z-index: 50; }
+        .food-icon:active { transform: scale(0.9); }
+    </style>
+</head>
+<body class="bg-gray-200 min-h-screen flex items-center justify-center">
+
+    <div class="relative w-full max-w-sm h-[800px] bg-sky-100 shadow-2xl overflow-hidden sm:rounded-[30px] border-4 border-white">
+        
+        <div id="screen-home" class="h-full flex flex-col relative transition-opacity duration-300">
+            <div class="bg-white p-3 text-center shadow-sm z-10 flex justify-center items-center">
+                <img src="img/logo.png" alt="Salady Logo" class="h-6 w-auto object-contain">
+            </div>
+
+            <div class="flex-1 relative p-4 flex flex-col items-center">
+                <div class="mt-4 text-center">
+                    <h2 class="text-xl font-black text-gray-800 leading-tight">
+                        지금 당신의 지역 제철을<br>선택해보세요!
+                    </h2>
+                    <p class="text-xs text-gray-500 mt-2">내 팀에 제철을 골라주세요!</p>
+                </div>
+
+                <div class="relative w-full h-96 mt-6 select-none flex justify-center items-center">
+                    <img src="img/aaa.png" alt="지도 배경" class="absolute inset-0 m-auto w-full h-full object-contain drop-shadow-lg z-0">
+
+                    <div onclick="openPopup('strawberry')" class="food-icon absolute top-10 left-16 bg-white p-2 rounded-full shadow-lg animate-bounce duration-[2000ms] z-10">
+                        <span class="text-2xl">🍓</span>
+                    </div>
+                    <div onclick="openPopup('corn')" class="food-icon absolute top-16 right-10 bg-white p-2 rounded-full shadow-lg z-10">
+                        <span class="text-2xl">🌽</span>
+                    </div>
+                    <div onclick="openPopup('octopus')" class="food-icon absolute bottom-32 right-12 bg-white p-2 rounded-full shadow-lg z-10">
+                        <span class="text-2xl">🐙</span>
+                    </div>
+                    <div onclick="openPopup('shell')" class="food-icon absolute bottom-24 left-12 bg-white p-2 rounded-full shadow-lg z-10">
+                        <span class="text-2xl">🐚</span>
+                    </div>
+                    <div onclick="openPopup('tangerine')" class="food-icon absolute bottom-4 left-20 bg-white p-2 rounded-full shadow-lg border-2 border-orange-400 z-20 animate-pulse">
+                        <span class="text-3xl">🍊</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-6 pb-10 mt-auto">
+                <button class="w-full bg-green-700 hover:bg-green-800 text-white font-bold py-4 rounded-full shadow-lg flex items-center justify-center gap-2 transition-transform active:scale-95 cursor-default">
+                    원하는 제철 재료를 터치하세요! 👆
+                </button>
+            </div>
+        </div>
+
+        <div id="popup-layer" class="hidden absolute inset-0 bg-black/60 z-50 flex items-center justify-center p-6 backdrop-blur-sm">
+            <div class="bg-orange-50 w-full rounded-2xl p-6 text-center shadow-2xl relative overflow-hidden border-4 border-white animate-pop-in">
+                <div class="absolute top-2 left-2 text-yellow-400 text-xl">✨</div>
+                <div class="absolute top-4 right-6 text-red-400 text-lg">🎉</div>
+
+                <h3 class="text-2xl font-black text-gray-800 mt-2">제철 스탬프 획득!</h3>
+                <p class="text-gray-600 font-bold mt-1">축하합니다!</p>
+
+                <div class="my-8 relative flex justify-center">
+                    <div class="w-40 h-40 bg-white rounded-full flex items-center justify-center border-8 border-orange-300 shadow-xl relative z-10">
+                        <div class="absolute inset-0 border-4 border-dashed border-orange-200 rounded-full animate-[spin_10s_linear_infinite]"></div>
+                        <span id="popup-emoji" class="text-7xl drop-shadow-md">🍊</span>
+                    </div>
+                    <div class="absolute -bottom-4 bg-orange-600 text-white font-black px-6 py-1 rounded-sm shadow-md z-20 transform -rotate-2">
+                        GET!
+                    </div>
+                </div>
+
+                <div id="popup-text" class="bg-orange-200 text-orange-800 font-bold py-1 px-4 rounded-full inline-block mb-6 text-sm">
+                    제주 한라봉 스탬프
+                </div>
+
+                <button onclick="playStampAnimation()" class="w-full bg-green-700 hover:bg-green-800 text-white font-bold py-3 rounded-xl shadow-md transition-transform active:scale-95 flex items-center justify-center gap-2">
+                    스탬프 저장하기 <i class="fas fa-download"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="screen-stamping" class="hidden absolute inset-0 z-50 bg-green-800 flex flex-col items-center justify-center">
+            <div class="text-white font-bold text-2xl mb-8 animate-pulse">스탬프 저장 중...</div>
+            
+            <div id="stamp-card" class="bg-white p-6 rounded-xl shadow-2xl w-3/4 aspect-[3/4] flex flex-col items-center justify-center border-4 border-orange-100 relative">
+                <div class="absolute top-4 text-green-800 font-salady text-xl">MY STAMP</div>
+                <div class="grid grid-cols-2 gap-4 mt-4">
+                    <div class="w-20 h-20 rounded-full border-4 border-dashed border-gray-300 flex items-center justify-center bg-gray-50"></div>
+                    <div class="w-20 h-20 rounded-full border-4 border-dashed border-gray-300 flex items-center justify-center bg-gray-50"></div>
+                    <div class="w-20 h-20 rounded-full border-4 border-orange-300 flex items-center justify-center bg-orange-50 relative overflow-hidden">
+                        <span id="stamping-emoji" class="hidden text-5xl opacity-0 transform scale-150">🍊</span>
+                    </div>
+                    <div class="w-20 h-20 rounded-full border-4 border-dashed border-gray-300 flex items-center justify-center bg-gray-50"></div>
+                </div>
+            </div>
+
+            <div id="stamp-tool" class="hidden absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-full z-50 pointer-events-none">
+                <div class="text-[150px] drop-shadow-2xl filter brightness-90">👊</div>
+            </div>
+        </div>
+
+        <div id="screen-result" class="hidden h-full flex-col bg-green-800 absolute inset-0 z-40">
+            <div class="bg-white/95 flex-1 m-4 mb-8 rounded-2xl shadow-2xl flex flex-col items-center p-6 relative">
+                <div class="w-full border-b-2 border-dashed border-gray-300 pb-6 text-center">
+                    <h2 class="text-2xl font-black text-gray-800">주문이 완료되었습니다!</h2>
+                    <p class="text-green-600 text-sm font-bold mt-2">스탬프 저장하고 혜택 받아가세요!</p>
+                </div>
+
+                <div class="w-full mt-8 bg-orange-50 rounded-xl border border-orange-200 p-4 relative">
+                    <div class="absolute -top-3 left-1/2 transform -translate-x-1/2 bg-orange-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow-sm">
+                        나의 제철 스탬프
+                    </div>
+                    <div class="flex items-center gap-4 bg-white p-3 rounded-lg border border-orange-100 shadow-sm mt-2">
+                        <span id="result-emoji" class="text-3xl">🍊</span>
+                        <div class="text-left">
+                            <p id="result-text" class="font-bold text-gray-800 text-sm">제주 한라봉 스탬프</p>
+                            <p class="text-xs text-gray-400" id="current-date">2026.01.22 획득</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-8 flex flex-col items-center">
+                    <div class="bg-white p-4 rounded-xl border-4 border-gray-800 relative">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=SaladySeasonalStamp" alt="QR Code" class="mix-blend-multiply opacity-90">
+                        <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                            <div class="bg-white p-1 rounded-full shadow-md">
+                                <span id="qr-emoji" class="text-2xl">🍊</span>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-4 font-medium">QR 코드를 스캔하고 스탬프를 저장하세요!</p>
+                </div>
+
+                <div class="mt-auto w-full flex gap-3 pt-6">
+                    <button onclick="resetApp()" class="flex-1 bg-gray-600 text-white text-sm font-bold py-3 rounded-full hover:bg-gray-700 transition-colors flex items-center justify-center gap-1">
+                        <i class="fas fa-home"></i> 메인으로
+                    </button>
+                    <button onclick="resetApp()" class="flex-[1.5] bg-orange-600 text-white text-sm font-bold py-3 rounded-full hover:bg-orange-700 transition-colors shadow-lg flex items-center justify-center gap-1">
+                        <i class="fas fa-download"></i> 저장 완료
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // === 데이터 설정 ===
+        const stampData = {
+            'strawberry': { emoji: '🍓', name: '서울 딸기 스탬프' },
+            'corn':       { emoji: '🌽', name: '강원 옥수수 스탬프' },
+            'octopus':    { emoji: '🐙', name: '경상 문어 스탬프' },
+            'shell':      { emoji: '🐚', name: '전라 조개 스탬프' },
+            'tangerine':  { emoji: '🍊', name: '제주 한라봉 스탬프' }
+        };
+
+        let currentSelection = 'tangerine'; // 기본값
+
+        // === 엘리먼트 가져오기 ===
+        const screenHome = document.getElementById('screen-home');
+        const popupLayer = document.getElementById('popup-layer');
+        const screenStamping = document.getElementById('screen-stamping');
+        const screenResult = document.getElementById('screen-result');
+        
+        // 팝업 내부 엘리먼트
+        const popupEmoji = document.getElementById('popup-emoji');
+        const popupText = document.getElementById('popup-text');
+
+        // 애니메이션 및 결과 화면 엘리먼트
+        const stampTool = document.getElementById('stamp-tool');
+        const stampCard = document.getElementById('stamp-card');
+        const stampingEmoji = document.getElementById('stamping-emoji');
+        const resultEmoji = document.getElementById('result-emoji');
+        const resultText = document.getElementById('result-text');
+        const qrEmoji = document.getElementById('qr-emoji');
+        const dateEl = document.getElementById('current-date');
+
+        // 날짜 설정
+        const today = new Date();
+        dateEl.innerText = `${today.getFullYear()}.${String(today.getMonth()+1).padStart(2,'0')}.${String(today.getDate()).padStart(2,'0')} 획득`;
+
+        // === 1. 팝업 열기 (동적 처리) ===
+        function openPopup(type) {
+            const data = stampData[type];
+            currentSelection = type;
+
+            popupEmoji.innerText = data.emoji;
+            popupText.innerText = data.name;
+            
+            stampingEmoji.innerText = data.emoji;
+            resultEmoji.innerText = data.emoji;
+            resultText.innerText = data.name;
+            qrEmoji.innerText = data.emoji;
+
+            popupLayer.classList.remove('hidden');
+        }
+
+        // === 2. 도장 애니메이션 ===
+        function playStampAnimation() {
+            popupLayer.classList.add('hidden');
+            screenStamping.classList.remove('hidden');
+
+            stampTool.classList.remove('hidden');
+            stampTool.classList.add('animate-stamp-thud');
+
+            setTimeout(() => {
+                stampCard.classList.add('animate-shake');
+                stampingEmoji.classList.remove('hidden');
+                stampingEmoji.classList.add('animate-ink');
+            }, 300);
+
+            setTimeout(() => {
+                screenStamping.classList.add('hidden');
+                screenResult.classList.remove('hidden');
+                
+                // 애니메이션 초기화
+                stampTool.classList.remove('animate-stamp-thud', 'hidden');
+                stampCard.classList.remove('animate-shake');
+                stampingEmoji.classList.add('hidden');
+            }, 1800);
+        }
+
+        // === 3. 초기화 ===
+        function resetApp() {
+            screenResult.classList.add('hidden');
+            popupLayer.classList.add('hidden');
+            screenStamping.classList.add('hidden');
+            screenHome.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
